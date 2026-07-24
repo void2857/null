@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>마법천자문 사이트 통합 검색기</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+     body { 
+        font-family: sans-serif; 
+        margin: 0; 
+        padding: 30px 20px; 
+        display: flex;
+        flex-direction: column;
+        align-items: center;    
+    }
+
+    .fixed-bg {
+        position: fixed;
+        top: 50%;    
+        transform: translateY(-50%);
+        width: 350px;  
+        height: auto;
+        z-index: -999;   
+        pointer-events: none;
+    }
+
+    /* 왼쪽 이미지 위치 */
+    .left-bg {
+        left: 20px;      /* 화면 왼쪽에서 20px 떨어진 곳에 고정 */
+    }
+
+    /* 오른쪽 이미지 위치 */
+    .right-bg {
+        right: 20px;     /* 화면 오른쪽에서 20px 떨어진 곳에 고정 */
+    }
+
+    h1 {
+        font-size: 24px;
+        text-align: center;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+    h2 {
+        font-size: 18px;
+        text-align: center;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+    h3 {
+        font-size: 16px;
+        text-align: center;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+    h4 {
+        font-size: 14px;
+        text-align: center;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+    h5 {
+        font-size: 12px;
+        text-align: center;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+    .tab-container {
+        display: flex;
+        gap: 5px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .tab-button {
+        padding: 10px 15px;
+        font-size: 14px;
+        background-color: #e0e0e0;
+        color: #333;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background-color 0.2s;
+    }
+
+    .tab-button:hover {
+        background-color: #d0d0d0;
+    }
+
+    .tab-button.active {
+        background-color: #007bff;
+        color: white;
+    }
+
+    .tab-content {
+        width: 100%;
+        max-width: 500px;
+        display: none; 
+    }
+
+    .tab-content.active {
+        display: block; 
+    }
+
+    .search-section {
+        width: 100%;
+        max-width: 500px;
+        margin-bottom: 30px;
+    }
+
+    .search-box { 
+        display: flex; 
+        gap: 10px; 
+    }
+
+    input[type="text"] { 
+        flex: 1; 
+        padding: 10px; 
+        font-size: 16px; 
+        border: 1px solid #ccc; 
+        border-radius: 4px; 
+    }
+
+    button[type="submit"] { 
+        padding: 10px 20px; 
+        font-size: 16px; 
+        background-color: #007bff; 
+        color: white; 
+        border: none; 
+        border-radius: 4px; 
+        cursor: pointer; 
+    }
+
+    button[type="submit"]:hover { 
+        background-color: #0056b3; 
+    }
+</style>
+</head>
+<body>
+
+<img src="http://www.magichanja.com/wp-content/images/footer_cha.png" class="fixed-bg left-bg" alt="">
+    <img src="http://www.magichanja.com/wp-content/images/footer_cha.png" class="fixed-bg right-bg" alt="">
+
+    <h1>마법천자문 사이트 통합 검색기</h1>
+    <h2>★ 검색 내용이 포함된 게시글이 나옵니다 (게시글 번호 검색 제외)</h2>
+    <h3>★ 예시: 닉네임 '만두' 검색 시, '카레만두'님의 게시글도 나옵니다</h3>
+
+<br>
+
+    <!-- 최상단 5가지 탭 버튼 -->
+    <div class="tab-container">
+        <button class="tab-button active" onclick="switchTab(0)"> 독자 게시판</button>
+        <button class="tab-button" onclick="switchTab(1)"> 독자 게시판 (갤러리 모드)</button>
+        <button class="tab-button" onclick="switchTab(2)"> 고객 문의</button>
+        <button class="tab-button" onclick="switchTab(3)"> 독자 갤러리</button>
+        <button class="tab-button" onclick="switchTab(4)"> 독자 갤러리 (게시판 모드)</button>
+    </div>
+
+<div style="margin-bottom: 0px; text-align: center;">
+        <label style="cursor: pointer; font-size: 16px; font-weight: bold; color: #333;">
+            <input type="checkbox" id="openInNewTab" style="cursor: pointer; transform: scale(2.0); margin-right: 10px;"> 검색 결과를 새 탭으로 열기
+        </label>
+    </div>
+
+<hr>
+
+<div class="tab-content active" id="tab-0">
+    <!-- 1. 닉네임 검색 -->
+    <div class="search-section">
+        <h3>닉네임 (띄어쓰기/공백 포함)</h3>
+        <form onsubmit="searchBoard(event, 'fn_user_name', 'usernameText_0', 0)">
+            <div class="search-box">
+                <input type="text" id="usernameText_0" placeholder="검색할 닉네임을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 2. 제목 검색 -->
+    <div class="search-section">
+        <h3>제목</h3>
+        <form onsubmit="searchBoard(event, 'fn_title', 'titleText_0', 0)">
+            <div class="search-box">
+                <input type="text" id="titleText_0" placeholder="검색할 제목을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 3. 내용 검색 -->
+    <div class="search-section">
+        <h3>내용</h3>
+        <form onsubmit="searchBoard(event, 'fn_content', 'contentText_0', 0)">
+            <div class="search-box">
+                <input type="text" id="contentText_0" placeholder="검색할 내용을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 4. 태그 검색 -->
+    <div class="search-section">
+        <h3>태그</h3>
+        <form onsubmit="searchBoard(event, 'fn_tag', 'tagText_0', 0)">
+            <div class="search-box">
+                <input type="text" id="tagText_0" placeholder="검색할 태그를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 5. 조회수 검색 -->
+    <div class="search-section">
+        <h3>조회수</h3>
+        <form onsubmit="searchBoard(event, 'fn_hit', 'hitText_0', 0)">
+            <div class="search-box">
+                <input type="text" id="hitText_0" placeholder="검색할 조회수를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 6. 댓글수 검색 -->
+    <div class="search-section">
+        <h3>댓글수</h3>
+        <form onsubmit="searchBoard(event, 'fn_comment_count', 'commentText_0', 0)">
+            <div class="search-box">
+                <input type="text" id="commentText_0" placeholder="검색할 댓글수를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 7. 년도 일치 검색 -->
+    <div class="search-section">
+        <h3>년도</h3>
+        <h4>(검색 예시: 25-)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date1Text_0', 0)">
+            <div class="search-box">
+                <input type="text" id="date1Text_0" placeholder="검색할 게시글의 년도를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 8. 년/월 일치 검색 -->
+    <div class="search-section">
+        <h3>년/월</h3>
+        <h4>(검색 예시: 25-04)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date2Text_0', 0)">
+            <div class="search-box">
+                <input type="text" id="date2Text_0" placeholder="검색할 게시글의 년, 월을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 9. 년/월/일 일치 검색 -->
+    <div class="search-section">
+        <h3>년/월/일</h3>
+        <h4>(검색 예시: 25-04-30)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date3Text_0', 0)">
+            <div class="search-box">
+                <input type="text" id="date3Text_0" placeholder="검색할 게시글의 년, 월, 일을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 10. 시간 검색 -->
+    <div class="search-section">
+        <h3>시간</h3>
+        <h4>(검색 예시: 스페이스바 한 번 + 12:)</h4>
+        <h5>!. 특수문자 ' : '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date4Text_0', 0)">
+            <div class="search-box">
+                <input type="text" id="date4Text_0" placeholder="검색할 시간을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 11. 날짜 + 시간 검색 -->
+    <div class="search-section">
+        <h3>날짜와 시간</h3>
+        <h4>(검색 예시: 25-04-30 12:)</h4>
+        <h5>!. 특수문자 ' - ' 와 ' : '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date5Text_0', 0)">
+            <div class="search-box">
+                <input type="text" id="date5Text_0" placeholder="검색할 날짜와 시간을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 12. 게시글 번호 검색 -->
+    <div class="search-section">
+        <h3>게시글 번호</h3>
+        <form onsubmit="searchBoard(event, 'fn_pid', 'pidText_0', 0)">
+            <div class="search-box">
+                <input type="text" id="pidText_0" placeholder="검색할 게시글 번호를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="tab-content" id="tab-1">
+    <!-- 1. 닉네임 검색 -->
+    <div class="search-section">
+        <h3>닉네임 (띄어쓰기/공백 포함)</h3>
+        <form onsubmit="searchBoard(event, 'fn_user_name', 'usernameText_1', 1)">
+            <div class="search-box">
+                <input type="text" id="usernameText_1" placeholder="검색할 닉네임을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 2. 제목 검색 -->
+    <div class="search-section">
+        <h3>제목</h3>
+        <form onsubmit="searchBoard(event, 'fn_title', 'titleText_1', 1)">
+            <div class="search-box">
+                <input type="text" id="titleText_1" placeholder="검색할 제목을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 3. 내용 검색 -->
+    <div class="search-section">
+        <h3>내용</h3>
+        <form onsubmit="searchBoard(event, 'fn_content', 'contentText_1', 1)">
+            <div class="search-box">
+                <input type="text" id="contentText_1" placeholder="검색할 내용을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 4. 태그 검색 -->
+    <div class="search-section">
+        <h3>태그</h3>
+        <form onsubmit="searchBoard(event, 'fn_tag', 'tagText_1', 1)">
+            <div class="search-box">
+                <input type="text" id="tagText_1" placeholder="검색할 태그를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 5. 조회수 검색 -->
+    <div class="search-section">
+        <h3>조회수</h3>
+        <form onsubmit="searchBoard(event, 'fn_hit', 'hitText_1', 1)">
+            <div class="search-box">
+                <input type="text" id="hitText_1" placeholder="검색할 조회수를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 6. 댓글수 검색 -->
+    <div class="search-section">
+        <h3>댓글수</h3>
+        <form onsubmit="searchBoard(event, 'fn_comment_count', 'commentText_1', 1)">
+            <div class="search-box">
+                <input type="text" id="commentText_1" placeholder="검색할 댓글수를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 7. 년도 일치 검색 -->
+    <div class="search-section">
+        <h3>년도</h3>
+        <h4>(검색 예시: 25-)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date1Text_1', 1)">
+            <div class="search-box">
+                <input type="text" id="date1Text_1" placeholder="검색할 게시글의 년도를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 8. 년/월 일치 검색 -->
+    <div class="search-section">
+        <h3>년/월</h3>
+        <h4>(검색 예시: 25-04)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date2Text_1', 1)">
+            <div class="search-box">
+                <input type="text" id="date2Text_1" placeholder="검색할 게시글의 년, 월을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 9. 년/월/일 일치 검색 -->
+    <div class="search-section">
+        <h3>년/월/일</h3>
+        <h4>(검색 예시: 25-04-30)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date3Text_1', 1)">
+            <div class="search-box">
+                <input type="text" id="date3Text_1" placeholder="검색할 게시글의 년, 월, 일을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 10. 시간 검색 -->
+    <div class="search-section">
+        <h3>시간</h3>
+        <h4>(검색 예시: 스페이스바 한 번 + 12:)</h4>
+        <h5>!. 특수문자 ' : '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date4Text_1', 1)">
+            <div class="search-box">
+                <input type="text" id="date4Text_1" placeholder="검색할 시간을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 11. 날짜 + 시간 검색 -->
+    <div class="search-section">
+        <h3>날짜와 시간</h3>
+        <h4>(검색 예시: 25-04-30 12:)</h4>
+        <h5>!. 특수문자 ' - ' 와 ' : '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date5Text_1', 1)">
+            <div class="search-box">
+                <input type="text" id="date5Text_1" placeholder="검색할 날짜와 시간을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 12. 게시글 번호 검색 -->
+    <div class="search-section">
+        <h3>게시글 번호</h3>
+        <form onsubmit="searchBoard(event, 'fn_pid', 'pidText_1', 1)">
+            <div class="search-box">
+                <input type="text" id="pidText_1" placeholder="검색할 게시글 번호를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="tab-content" id="tab-2">
+    <!-- 1. 닉네임 검색 -->
+    <div class="search-section">
+        <h3>닉네임 (띄어쓰기/공백 포함)</h3>
+        <form onsubmit="searchBoard(event, 'fn_user_name', 'usernameText_2', 2)">
+            <div class="search-box">
+                <input type="text" id="usernameText_2" placeholder="검색할 닉네임을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 2. 제목 검색 -->
+    <div class="search-section">
+        <h3>제목</h3>
+        <form onsubmit="searchBoard(event, 'fn_title', 'titleText_2', 2)">
+            <div class="search-box">
+                <input type="text" id="titleText_2" placeholder="검색할 제목을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 3. 내용 검색 -->
+    <div class="search-section">
+        <h3>내용</h3>
+        <form onsubmit="searchBoard(event, 'fn_content', 'contentText_2', 2)">
+            <div class="search-box">
+                <input type="text" id="contentText_2" placeholder="검색할 내용을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 4. 태그 검색 -->
+    <div class="search-section">
+        <h3>태그</h3>
+        <form onsubmit="searchBoard(event, 'fn_tag', 'tagText_2', 2)">
+            <div class="search-box">
+                <input type="text" id="tagText_2" placeholder="검색할 태그를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 5. 조회수 검색 -->
+    <div class="search-section">
+        <h3>조회수</h3>
+        <form onsubmit="searchBoard(event, 'fn_hit', 'hitText_2', 2)">
+            <div class="search-box">
+                <input type="text" id="hitText_2" placeholder="검색할 조회수를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 6. 댓글수 검색 -->
+    <div class="search-section">
+        <h3>댓글수</h3>
+        <form onsubmit="searchBoard(event, 'fn_comment_count', 'commentText_2', 2)">
+            <div class="search-box">
+                <input type="text" id="commentText_2" placeholder="검색할 댓글수를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 7. 년도 일치 검색 -->
+    <div class="search-section">
+        <h3>년도</h3>
+        <h4>(검색 예시: 25-)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date1Text_2', 2)">
+            <div class="search-box">
+                <input type="text" id="date1Text_2" placeholder="검색할 게시글의 년도를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 8. 년/월 일치 검색 -->
+    <div class="search-section">
+        <h3>년/월</h3>
+        <h4>(검색 예시: 25-04)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date2Text_2', 2)">
+            <div class="search-box">
+                <input type="text" id="date2Text_2" placeholder="검색할 게시글의 년, 월을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 9. 년/월/일 일치 검색 -->
+    <div class="search-section">
+        <h3>년/월/일</h3>
+        <h4>(검색 예시: 25-04-30)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date3Text_2', 2)">
+            <div class="search-box">
+                <input type="text" id="date3Text_2" placeholder="검색할 게시글의 년, 월, 일을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 10. 시간 검색 -->
+    <div class="search-section">
+        <h3>시간</h3>
+        <h4>(검색 예시: 스페이스바 한 번 + 12:)</h4>
+        <h5>!. 특수문자 ' : '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date4Text_2', 2)">
+            <div class="search-box">
+                <input type="text" id="date4Text_2" placeholder="검색할 시간을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 11. 날짜 + 시간 검색 -->
+    <div class="search-section">
+        <h3>날짜와 시간</h3>
+        <h4>(검색 예시: 25-04-30 12:)</h4>
+        <h5>!. 특수문자 ' - ' 와 ' : '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date5Text_2', 2)">
+            <div class="search-box">
+                <input type="text" id="date5Text_2" placeholder="검색할 날짜와 시간을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 12. 게시글 번호 검색 -->
+    <div class="search-section">
+        <h3>게시글 번호</h3>
+        <form onsubmit="searchBoard(event, 'fn_pid', 'pidText_2', 2)">
+            <div class="search-box">
+                <input type="text" id="pidText_2" placeholder="검색할 게시글 번호를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="tab-content" id="tab-3">
+    <!-- 1. 닉네임 검색 -->
+    <div class="search-section">
+        <h3>닉네임 (띄어쓰기/공백 포함)</h3>
+        <form onsubmit="searchBoard(event, 'fn_user_name', 'usernameText_3', 3)">
+            <div class="search-box">
+                <input type="text" id="usernameText_3" placeholder="검색할 닉네임을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 2. 제목 검색 -->
+    <div class="search-section">
+        <h3>제목</h3>
+        <form onsubmit="searchBoard(event, 'fn_title', 'titleText_3', 3)">
+            <div class="search-box">
+                <input type="text" id="titleText_3" placeholder="검색할 제목을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 3. 내용 검색 -->
+    <div class="search-section">
+        <h3>내용</h3>
+        <form onsubmit="searchBoard(event, 'fn_content', 'contentText_3', 3)">
+            <div class="search-box">
+                <input type="text" id="contentText_3" placeholder="검색할 내용을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 4. 태그 검색 -->
+    <div class="search-section">
+        <h3>태그</h3>
+        <form onsubmit="searchBoard(event, 'fn_tag', 'tagText_3', 3)">
+            <div class="search-box">
+                <input type="text" id="tagText_3" placeholder="검색할 태그를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 5. 조회수 검색 -->
+    <div class="search-section">
+        <h3>조회수</h3>
+        <form onsubmit="searchBoard(event, 'fn_hit', 'hitText_3', 3)">
+            <div class="search-box">
+                <input type="text" id="hitText_3" placeholder="검색할 조회수를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 6. 댓글수 검색 -->
+    <div class="search-section">
+        <h3>댓글수</h3>
+        <form onsubmit="searchBoard(event, 'fn_comment_count', 'commentText_3', 3)">
+            <div class="search-box">
+                <input type="text" id="commentText_3" placeholder="검색할 댓글수를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 7. 년도 일치 검색 -->
+    <div class="search-section">
+        <h3>년도</h3>
+        <h4>(검색 예시: 25-)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date1Text_3', 3)">
+            <div class="search-box">
+                <input type="text" id="date1Text_3" placeholder="검색할 게시글의 년도를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 8. 년/월 일치 검색 -->
+    <div class="search-section">
+        <h3>년/월</h3>
+        <h4>(검색 예시: 25-04)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date2Text_3', 3)">
+            <div class="search-box">
+                <input type="text" id="date2Text_3" placeholder="검색할 게시글의 년, 월을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 9. 년/월/일 일치 검색 -->
+    <div class="search-section">
+        <h3>년/월/일</h3>
+        <h4>(검색 예시: 25-04-30)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date3Text_3', 3)">
+            <div class="search-box">
+                <input type="text" id="date3Text_3" placeholder="검색할 게시글의 년, 월, 일을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 10. 시간 검색 -->
+    <div class="search-section">
+        <h3>시간</h3>
+        <h4>(검색 예시: 스페이스바 한 번 + 12:)</h4>
+        <h5>!. 특수문자 ' : '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date4Text_3', 3)">
+            <div class="search-box">
+                <input type="text" id="date4Text_3" placeholder="검색할 시간을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 11. 날짜 + 시간 검색 -->
+    <div class="search-section">
+        <h3>날짜와 시간</h3>
+        <h4>(검색 예시: 25-04-30 12:)</h4>
+        <h5>!. 특수문자 ' - ' 와 ' : '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date5Text_3', 3)">
+            <div class="search-box">
+                <input type="text" id="date5Text_3" placeholder="검색할 날짜와 시간을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 12. 게시글 번호 검색 -->
+    <div class="search-section">
+        <h3>게시글 번호</h3>
+        <form onsubmit="searchBoard(event, 'fn_pid', 'pidText_3', 3)">
+            <div class="search-box">
+                <input type="text" id="pidText_3" placeholder="검색할 게시글 번호를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="tab-content" id="tab-4">
+    <!-- 1. 닉네임 검색 -->
+    <div class="search-section">
+        <h3>닉네임 (띄어쓰기/공백 포함)</h3>
+        <form onsubmit="searchBoard(event, 'fn_user_name', 'usernameText_4', 4)">
+            <div class="search-box">
+                <input type="text" id="usernameText_4" placeholder="검색할 닉네임을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 2. 제목 검색 -->
+    <div class="search-section">
+        <h3>제목</h3>
+        <form onsubmit="searchBoard(event, 'fn_title', 'titleText_4', 4)">
+            <div class="search-box">
+                <input type="text" id="titleText_4" placeholder="검색할 제목을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 3. 내용 검색 -->
+    <div class="search-section">
+        <h3>내용</h3>
+        <form onsubmit="searchBoard(event, 'fn_content', 'contentText_4', 4)">
+            <div class="search-box">
+                <input type="text" id="contentText_4" placeholder="검색할 내용을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+    <!-- 4. 태그 검색 -->
+    <div class="search-section">
+        <h3>태그</h3>
+        <form onsubmit="searchBoard(event, 'fn_tag', 'tagText_4', 4)">
+            <div class="search-box">
+                <input type="text" id="tagText_4" placeholder="검색할 태그를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 5. 조회수 검색 -->
+    <div class="search-section">
+        <h3>조회수</h3>
+        <form onsubmit="searchBoard(event, 'fn_hit', 'hitText_4', 4)">
+            <div class="search-box">
+                <input type="text" id="hitText_4" placeholder="검색할 조회수를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 6. 댓글수 검색 -->
+    <div class="search-section">
+        <h3>댓글수</h3>
+        <form onsubmit="searchBoard(event, 'fn_comment_count', 'commentText_4', 4)">
+            <div class="search-box">
+                <input type="text" id="commentText_4" placeholder="검색할 댓글수를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 7. 년도 일치 검색 -->
+    <div class="search-section">
+        <h3>년도</h3>
+        <h4>(검색 예시: 25-)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date1Text_4', 4)">
+            <div class="search-box">
+                <input type="text" id="date1Text_4" placeholder="검색할 게시글의 년도를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 8. 년/월 일치 검색 -->
+    <div class="search-section">
+        <h3>년/월</h3>
+        <h4>(검색 예시: 25-04)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date2Text_4', 4)">
+            <div class="search-box">
+                <input type="text" id="date2Text_4" placeholder="검색할 게시글의 년, 월을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 9. 년/월/일 일치 검색 -->
+    <div class="search-section">
+        <h3>년/월/일</h3>
+        <h4>(검색 예시: 25-04-30)</h4>
+        <h5>!. 특수문자 ' - '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date3Text_4', 4)">
+            <div class="search-box">
+                <input type="text" id="date3Text_4" placeholder="검색할 게시글의 년, 월, 일을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 10. 시간 검색 -->
+    <div class="search-section">
+        <h3>시간</h3>
+        <h4>(검색 예시: 스페이스바 한 번 + 12:)</h4>
+        <h5>!. 특수문자 ' : '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date4Text_4', 4)">
+            <div class="search-box">
+                <input type="text" id="date4Text_4" placeholder="검색할 시간을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 11. 날짜 + 시간 검색 -->
+    <div class="search-section">
+        <h3>날짜와 시간</h3>
+        <h4>(검색 예시: 25-04-30 12:)</h4>
+        <h5>!. 특수문자 ' - ' 와 ' : '도 포함해주세요</h5>
+        <form onsubmit="searchBoard(event, 'fn_reg_date', 'date5Text_4', 4)">
+            <div class="search-box">
+                <input type="text" id="date5Text_4" placeholder="검색할 날짜와 시간을 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+    <hr>
+ <!-- 12. 게시글 번호 검색 -->
+    <div class="search-section">
+        <h3>게시글 번호</h3>
+        <form onsubmit="searchBoard(event, 'fn_pid', 'pidText_4', 4)">
+            <div class="search-box">
+                <input type="text" id="pidText_4" placeholder="검색할 게시글 번호를 입력하세요" required>
+                <button type="submit">여행 시작!</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // 탭 전환 함수
+    function switchTab(index) {
+        const buttons = document.querySelectorAll('.tab-button');
+        const contents = document.querySelectorAll('.tab-content');
+
+        buttons.forEach((btn, idx) => {
+            if (idx === index) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        contents.forEach((content, idx) => {
+            if (idx === index) {
+                content.classList.add('active');
+            } else {
+                content.classList.remove('active');
+            }
+        });
+    }
+
+       function searchBoard(event, searchField, inputId, tabIndex) {
+        event.preventDefault();
+
+        let query;
+        
+        // 공통 공백 처리
+        if (inputId.includes('date4Text')) {
+            query = document.getElementById(inputId).value.trimEnd();
+            if (query === "") {
+                alert("검색할 시간을 입력해주세요.");
+                return;
+            }
+        } else {
+            query = document.getElementById(inputId).value.trim();
+        }
+
+        let targetUrl = "";
+
+        switch (tabIndex) {
+            case 0:
+                targetUrl = `http://www.magichanja.com/index.php/reader_notice/?board_name=reader_notice&mode=list&board_action=menu&search_field=${searchField}&search_text=${encodeURIComponent(query)}&order_by=fn_reg_date&order_type=desc&list_type=list`;
+                break;
+
+            case 1:
+                targetUrl = `http://www.magichanja.com/index.php/reader_notice/?board_name=reader_notice&mode=list&board_action=menu&search_field=${searchField}&search_text=${encodeURIComponent(query)}&order_by=fn_reg_date&order_type=desc&list_type=gallery`;
+                break;
+
+            case 2:
+                targetUrl = `http://www.magichanja.com/index.php/reader_notice-2/?board_name=costomer&mode=list&board_action=menu&search_field=${searchField}&search_text=${encodeURIComponent(query)}&order_by=fn_reg_date&order_type=desc&list_type=list`;
+                break;
+
+            case 3: 
+                targetUrl = `http://www.magichanja.com/index.php/reader_gallery/?board_name=reader&mode=list&board_action=menu&search_field=${searchField}&search_text=${encodeURIComponent(query)}&order_by=fn_reg_date&order_type=desc&list_type=gallery`;
+                break;
+
+            case 4:
+                targetUrl = `http://www.magichanja.com/index.php/reader_gallery/?board_name=reader&mode=list&board_action=menu&search_field=${searchField}&search_text=${encodeURIComponent(query)}&order_by=fn_reg_date&order_type=desc&list_type=list`;
+                break;
+
+            default:
+                targetUrl = `http://www.magichanja.com/index.php/reader_notice/?search_text=${encodeURIComponent(query)}`;
+                break;
+    }
+    
+    event.target.reset();
+
+    const isNewTab = document.getElementById('openInNewTab').checked;
+
+    if (isNewTab) {
+        window.open(targetUrl, '_blank');
+    } else {
+        window.location.href = targetUrl;
+    }
+}
+</script>
+
+</body>
+</html>
